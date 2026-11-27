@@ -1,0 +1,7 @@
+customer_id,name,email,tier
+C101,Jordan Lee,jordan.lee@example.com,summit
+C102,Maya Chen,maya.chen@example.com,base
+C103,Sam Patel,sam.patel@example.com,base
+C104,Ana Ruiz,ana.ruiz@example.com,summit
+C105,Leo Park,leo.park@example.com,base
+C106,Priya Nair,priya.nair@example.com,base
