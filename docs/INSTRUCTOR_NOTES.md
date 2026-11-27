@@ -54,7 +54,7 @@ Five illustrated slides, four terms each, from basics to advanced. Each slide op
 **Your story:** __________________
 
 ## 0:50 Tools and APIs (30 min)
-**Fail live:** *What was total revenue for tents in October 2026?* It invents a number. The real answer is $212,360.
+**Fail live:** *What was total revenue for tents in October 2026?* The starter has no sales tool, so it either makes up a number or says it can't look it up. Both come from the same gap: without a tool it can't give the real number. The real answer is $212,360.
 **Name it:** the model decides what to do. Code does the math, the lookups and the actions.
 **Say it:** the model is the manager. The long division goes to the analyst down the hall.
 **You type:** `sales_report`. **They finish:** `check_inventory`, `shipping_status`, `issue_refund` and the INSTRUCTION lines.
