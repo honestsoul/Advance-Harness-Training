@@ -194,9 +194,11 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-def save_run(label: str, agent_dir: str, model: str, rows: list[dict]) -> Path:
+def save_run(label: str, agent_dir: str, model: object, rows: list[dict]) -> Path:
+    from . import llm
+
     paths.ensure_runtime()
     out = paths.RUNS_DIR / f"{label}.json"
-    out.write_text(json.dumps({"label": label, "agent_dir": agent_dir, "model": model,
+    out.write_text(json.dumps({"label": label, "agent_dir": agent_dir, "model": llm.model_label(model),
                                "summary": summarize(rows), "results": rows}, indent=2, default=str))
     return out

@@ -17,11 +17,13 @@ import os
 from dotenv import load_dotenv
 from google.adk.agents import LlmAgent
 
+from trailhead_core import llm
+
 from . import guardrails, memory, observability, retrieval, tools
 
 load_dotenv()
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = llm.build_model()
 
 BASE_INSTRUCTION = """You are the support and operations assistant for Trailhead Supply, an outdoor gear store.
 You help customers and store staff with orders, products, store policies and sales numbers.

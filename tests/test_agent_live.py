@@ -7,12 +7,18 @@ import asyncio
 import os
 
 import pytest
+from dotenv import load_dotenv
 
-from trailhead_core import evaluation
+from trailhead_core import evaluation, llm
+
+load_dotenv()
 
 pytestmark = [
     pytest.mark.live,
-    pytest.mark.skipif(not os.environ.get("GOOGLE_API_KEY"), reason="needs GOOGLE_API_KEY"),
+    pytest.mark.skipif(
+        not llm.has_live_credentials(),
+        reason="needs an LLM API key in .env (e.g. GOOGLE_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, OPENROUTER_API_KEY)",
+    ),
 ]
 
 AGENT_DIR = os.environ.get("TRAILHEAD_AGENT_DIR", "app")
