@@ -54,6 +54,7 @@ Open the link it prints (Codespaces opens it for you on port 8000). Pick `trailh
 | Problem | Fix |
 |---------|-----|
 | `429 RESOURCE_EXHAUSTED` | Free tier limit. Wait a minute, or use `--pause 6` with `run_eval.py`. |
+| `503 UNAVAILABLE` or "model is overloaded" | Gemini is busy, not your code. Wait a few seconds and rerun. Still busy? Set `GEMINI_MODEL=gemini-2.5-flash-lite` in `.env`, or follow along with `uv run python scripts/offline_demo.py`. |
 | `404 model not found` | Set `GEMINI_MODEL` in `.env` to a Flash model your key can use. |
 | Company network blocks Codespaces | Use option B. |
 | Vector search download fails | Retry `uv run python scripts/prepare.py` on a different network. |

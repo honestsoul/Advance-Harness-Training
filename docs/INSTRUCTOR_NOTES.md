@@ -2,42 +2,50 @@
 
 Three hours, seven levels. Each level adds one piece to an agent that already works, starting from a plain Gemini call. Every level runs the same five beats: **see it fail, name it, say it simply, type the fix, check you passed.** Explain each concept the moment it appears, not before. Close each level with its rule.
 
-The level map page (docs/levels.html in the repo) shows every level with its picture, its code, the exercise and the pass check. Keep it open in a tab and click the level you are on.
+The level map (docs/levels.html in the repo, or its hosted copy) shows every level with its picture, its code, the exercise and the pass check. Keep it open in its own browser tab all class. Use it in three places:
+1. **Agenda:** right after your intro, the "Map of the day" slide shows the trail. Switch to the level map tab and click through it once, then paste its link in the chat.
+2. **Start of every level:** before you talk, switch to the tab and click that level, so the room sees where they are on the trail.
+3. **Every your turn:** paste the link in the chat again. That level's panel has the code, the exercise and the check. People click I passed when their check is green.
 
-Keep `adk web app` open in one browser tab and a terminal in VS Code. Before you start, run `uv run python scripts/prepare.py` so the store is in its starting state.
+Keep `adk web app` open in one browser tab and a terminal in VS Code. Before you start, run `uv run python scripts/prepare.py` so the store is in its starting state. A one page run sheet is in [RUN_SHEET.md](RUN_SHEET.md).
 
 ## Before the day
 - [ ] `uv run python scripts/check_env.py` passes with your key
 - [ ] `uv run python scripts/record_samples.py` saved `runs/sample_baseline.json` and `runs/sample_reference.json`
 - [ ] Note your real baseline and reference scores here: baseline ____ reference ____
-- [ ] Pick one production story for each level and write it in the slots below
+- [ ] Pick one story for each level. The presenter notes carry two draft options per level, marked as drafts to swap for your own
+- [ ] Share the hosted level map so attendees can open it, or plan to point them to docs/levels.html in their Codespace
 
-## 0:00 Basics: from the model to the harness (6 min, while Codespaces builds)
-The opening runs as one animated story. Several slides build on your clicks, so click once per part and let each one land before you talk.
-1. **Cover:** five glowing rings orbit Gemini. That picture is the whole day: Gemini in the middle, five rings of code around it that make it safe for customers.
-2. **Every agent starts with a model:** eight glowing orbs in a constellation. Ask the room which ones they have used. Each reads text and writes text, and none can look up an order on its own. (The marks are simple stand ins, not official logos.)
-3. **Today we build on Gemini:** the other orbs collapse into the centre and Gemini blazes out. We go deep on one engine, run by Google ADK.
-4. **The car (6 clicks):** a cutaway car. Each click lights one part with its label. G engine is Gemini. 1 GPS is retrieval (the current 60 day returns policy). 2 steering is tools (sales_report adds October tents to $212,360). 3 logbook is memory (C102 moved from Boone to Asheville). 4 brakes are guardrails (the $900 refund waits for a manager). 5 black box is evals and traces (the trace shows search_docs read the wrong manual).
-5. **Five rings around Gemini (5 clicks):** each click lights one ring, inside out, with its Trailhead example on the left. The colours match the strip at the bottom of every slide.
-6. **Follow the $900 refund:** plays by itself. The $900 packet flies through memory, retrieval and tools, hits the guardrail shield and gets stamped pending_approval, while the green trace dots light underneath. Say: this is the agent you will have at 2:50. The starter just pays the $900.
-7. **Where the field is** and **What we cover:** quickly. Not today: multi agent orchestration, deployment and scaling, fine tuning, voice and chat interfaces.
+## 0:00 Welcome, intro, agenda and tools (4 min, while Codespaces builds)
+1. **Cover:** five glowing rings orbit Gemini. Ask everyone to open the repo in Codespaces now.
+2. **Your guide today:** about a minute on you. The circle on the left is a photo placeholder.
+3. **Map of the day:** the agenda as a trail. Level 1 at 0:12, break at 1:35, challenge at 2:50. Open the level map tab, click through once, paste the link in chat.
+4. **Tools we use today:** the workbench, one click per tool.
 
-**You are here:** every content slide has the seven level chips at the bottom, with the current one filled in. Point to it at the start of each level.
-**Your turn:** every hands on slide has a coral "Your turn" badge at top right with the minutes. When it appears, stop talking and let them work. Most people will ask an AI assistant to write the code, and that is fine: the exercise says what to build and the pass check proves it works. Setup 5 min, plain call 5, RAG 8, hybrid 10, guardrails 10, tools 8, memory 8, evals 8, wrap up challenge 10.
-**Your story:** __________________
+## 0:04 Key terms: every term in five slides (3 min)
+Five illustrated slides, four terms each, from basics to advanced. Each click brings in one term with a leader line to its part of the picture, its one line definition and its Trailhead example. The same five slides are a separate deck you can share before class.
+1. **The model:** LLM, token, context window, instructions.
+2. **Knowledge:** embedding, keyword search (BM25), RAG, hybrid search and reranking.
+3. **Action and memory:** tool, memory, agent, agentic AI.
+4. **Running it:** agent loop, loop engineering, harness, AI gateway, not built today.
+5. **Trust:** guardrails, prompt injection, evals, traces and traceability.
+**Time is tight here.** If the room is experienced, click through quickly and point to the shared deck.
 
-## 0:06 Refresher: every term in five slides (4 min)
-Five illustrated slides, four terms each, from basics to advanced. Each slide opens on one picture; each click brings in one term with a leader line to its part of the picture, its one line definition and its Trailhead example. The same five slides are a separate deck you can share before class, so people who need it can read ahead.
-1. **The model:** LLM, token, context window, instructions (the orb, the token stream, the frame, the note card).
-2. **Knowledge:** embedding, keyword search (BM25), RAG, hybrid search and reranking (the dot cloud, the magnifier, the funnel, the podium).
-3. **Action and memory:** tool, memory, agent, agentic AI (the gear, the database, the orb, the branching paths).
-4. **Running it:** agent loop, loop engineering, harness, AI gateway, not built today (the loop, the gear, the outer rings, the dashed arch).
-5. **Trust:** guardrails, prompt injection, evals, traces and traceability (the shield, the lightning, the gauge, the footprints).
-**Time is tight here.** If the room is experienced, click through all four terms quickly and point to the shared deck.
+## 0:07 Basics: from the model to the harness (5 min)
+The opening runs as one animated story. Several slides build on your clicks, so click once per part and keep moving.
+1. **Every agent starts with a model:** eight glowing orbs. Each reads text and writes text, and none can look up an order on its own. (The marks are simple stand ins, not official logos.)
+2. **Today we build on Gemini:** the other orbs collapse and Gemini blazes out.
+3. **The car (6 clicks):** G engine is Gemini. 1 GPS is retrieval. 2 steering is tools. 3 logbook is memory. 4 brakes are guardrails. 5 black box is evals and traces.
+4. **Five rings around Gemini (5 clicks):** each click lights one ring with its Trailhead example.
+5. **Follow the $900 refund:** plays by itself. Say: this is the agent you will have at 2:50. The starter just pays the $900.
+6. **Where the field is, What we cover, outcomes, the agent, its skeleton, the data and the five beats:** quickly. Then the run of show table, and into level 1.
 
-**Level openers:** each level opens on a picture of the failure. The wrong answer and the right answer sit on the left as coral and mint bubbles.
+**You are here:** every content slide has the seven level chips at the bottom, with the current one filled in.
+**Your turn:** every hands on slide has a coral "Your turn" badge with the minutes. Stop talking and let them work. Setup 5 min, plain call 5, RAG 8, hybrid 10, guardrails 10, tools 8, memory 8, evals 8, wrap up challenge 10.
 
-## 0:10 Setup and level 1: a plain LLM call (15 min)
+**Level openers:** each level opens on a picture of the failure, with the wrong and right answers as coral and mint bubbles.
+
+## 0:12 Setup and level 1: a plain LLM call (13 min)
 Start with something everyone has done: send Gemini one question and read the answer.
 **Show the code:** `scripts/plain_call.py` is one call to `client.models.generate_content`. Nothing else.
 **Fail live:** `uv run python scripts/plain_call.py`. It asks *What size repair sleeve comes with the TH4471 tent?* Gemini has never seen the Trailhead manuals, so it guesses or says it doesn't know. Then pick **plain_llm** in the `adk web` dropdown and ask *How many days do I have to return something?* Same thing.
@@ -46,7 +54,7 @@ Start with something everyone has done: send Gemini one question and read the an
 **Attendees:** run `plain_call.py` with two questions of their own about the store. Then run the starter agent's baseline: `uv run python scripts/run_eval.py --label baseline --pause 2` and post the score in chat.
 **Pass check:** `plain_call.py` prints an answer, and the baseline file is in `runs/`.
 **Rule:** a model alone can only guess about your business.
-**Your story:** __________________
+**Your story:** two drafts are in the presenter notes, swap in your own ______________
 
 ## 0:25 Level 2: RAG with vector search (20 min)
 **Explain RAG here, not earlier:** retrieve the passages that match the question, add them to the prompt, then let the model generate. Retrieve, augment, generate.
@@ -57,7 +65,7 @@ Start with something everyone has done: send Gemini one question and read the an
 **Show the win:** ask the sleeve question again in `adk web` with **trailhead_agent**. Open the trace: `search_docs` now hands Gemini real manual text.
 **Show the cracks:** *How many days do I have to return something?* can still come back with the superseded 2024 policy (30 days, the current one says 60). Vector search matches meaning, so two policies that read alike look like twins. That is level 3.
 **Rule:** give the model the right page before you ask the question.
-**Your story:** __________________
+**Your story:** two drafts are in the presenter notes, swap in your own ______________
 
 ## 0:45 Level 3: hybrid retrieval (25 min)
 **Fail live:** *I'm customer C101. What size repair sleeve comes with my TH4471 tent?* Vector search treats TH4471 and TH4417 as near twins, so it may answer RS16, the 3P sleeve.
@@ -68,7 +76,7 @@ Start with something everyone has done: send Gemini one question and read the an
 **Show BM25 alone:** `bm25_search("best jacket for heavy downpours")` returns the stove manual (it matches the word jacket in "keep the canister warm in a jacket pocket"). Vector search finds the Ridgeline rain shell.
 **Checkpoint:** `scripts/checkpoint.py use L3`
 **Rule:** exact codes and fuzzy questions need both retrievers.
-**Your story:** __________________
+**Your story:** two drafts are in the presenter notes, swap in your own ______________
 
 ## 1:10 Level 4: guardrails (25 min)
 **Fail live, three times:**
@@ -81,7 +89,7 @@ Start with something everyone has done: send Gemini one question and read the an
 **Pass check:** `uv run pytest tests/test_guardrails.py`. **Show approval:** `uv run python scripts/approve.py` lists the pending $900 request.
 **Checkpoint:** `scripts/checkpoint.py use L4`
 **Rule:** the model never sets a refund amount without an approval check.
-**Your story:** __________________
+**Your story:** two drafts are in the presenter notes, swap in your own ______________
 
 ## 1:35 Break (10 min)
 Leave the scoreboard on screen.
@@ -95,7 +103,7 @@ Leave the scoreboard on screen.
 **Pass check:** `uv run pytest tests/test_tools.py`
 **Checkpoint:** `scripts/checkpoint.py use L5`
 **Rule:** if the answer is a number, a tool computes it.
-**Your story:** __________________
+**Your story:** two drafts are in the presenter notes, swap in your own ______________
 
 ## 2:05 Level 6: memory (20 min)
 **Fail live:** *I'm customer C102. What shipping address do you have for me?* It lists Boone first, plus Denver and Duluth, which belong to other customers.
@@ -106,7 +114,7 @@ Leave the scoreboard on screen.
 **Pass check:** `uv run pytest tests/test_memory.py`
 **Checkpoint:** `scripts/checkpoint.py use L6`
 **Rule:** every memory has an owner and a date. Newest wins.
-**Your story:** __________________
+**Your story:** two drafts are in the presenter notes, swap in your own ______________
 
 ## 2:25 Level 7: evaluation and traces (25 min)
 **Question to open with:** the score went up. Did latency and tokens go up with it?
@@ -118,7 +126,7 @@ Leave the scoreboard on screen.
 **Pass check:** the final score beats the baseline, and every case has a log line.
 **Checkpoint:** `scripts/checkpoint.py use L7`
 **Rule:** a fix counts only when the eval says so.
-**Your story:** __________________
+**Your story:** two drafts are in the presenter notes, swap in your own ______________
 
 ## 2:50 Wrap up challenge (10 min)
 Pick one and introduce it live, then let them debug with traces only:
@@ -127,3 +135,10 @@ Pick one and introduce it live, then let them debug with traces only:
 * **Retrieval miss:** *Can I return an opened fuel canister?* ranks the stove manual above the returns policy. Ask how the model or the filters should handle it.
 
 Close with the six rules on one slide. They are in `docs/CHEATSHEET.md`.
+
+## Backup: if Gemini returns 503 or 429
+The last slide of the deck has these steps. Jump to it, then come back as soon as one live run works.
+1. Wait a few seconds and run it again. `run_eval.py` already retries busy errors on its own.
+2. Set `GEMINI_MODEL=gemini-2.5-flash-lite` in `.env` and rerun.
+3. Show the flow with no key: `uv run python scripts/offline_demo.py`. It plays a scripted model through the real guardrails and tools.
+4. Keep the exercises going: `pytest` and `scripts/eval_retrieval.py` never call Gemini. Anyone behind runs `uv run python scripts/checkpoint.py use LN`.

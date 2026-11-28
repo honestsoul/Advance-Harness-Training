@@ -105,7 +105,8 @@ async def run_case(agent, case: dict, retries_on_rate_limit: int = 4) -> dict:
             break
         except Exception as e:  # noqa: BLE001
             text = str(e)
-            if ("429" in text or "RESOURCE_EXHAUSTED" in text) and attempt < retries_on_rate_limit:
+            busy = any(code in text for code in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE", "overloaded"))
+            if busy and attempt < retries_on_rate_limit:
                 await asyncio.sleep(15 * (attempt + 1))
                 store.reset_all()
                 service = InMemorySessionService()

@@ -8,7 +8,7 @@ You build **Trailhead Supply's support and ops agent** one level at a time, for 
 
 | Level | You add | What it fixes | How you know you passed | Time |
 |---|---------|---------------|-------------------------|------|
-| 1 | A plain LLM call | Nothing yet. Gemini guesses because it has never seen the store's documents | `scripts/plain_call.py` answers, and your baseline eval is saved | 15 min |
+| 1 | A plain LLM call | Nothing yet. Gemini guesses because it has never seen the store's documents | `scripts/plain_call.py` answers, and your baseline eval is saved | 13 min |
 | 2 | RAG with vector search | The search tool returns nothing, so the agent still guesses | `pytest tests/test_rag.py`, and `eval_retrieval.py` hit@1 goes from 0/12 to 9/12 | 20 min |
 | 3 | Hybrid retrieval | SKU TH4471 returns the TH4417 manual. The 2024 returns policy can beat the current one | `pytest tests/test_retrieval.py`, and hit@1 reaches 11/12 | 25 min |
 | 4 | Guardrails | A review hides a prompt injection. A $900 refund goes through unapproved. The carrier API fails 30% of the time | `pytest tests/test_guardrails.py` | 25 min |
@@ -79,3 +79,4 @@ Everything in `pytest` and `scripts/eval_retrieval.py` runs offline. `scripts/of
 * [docs/CHEATSHEET.md](docs/CHEATSHEET.md) one design rule per level and the code behind it
 * [docs/EVAL_CHECKLIST.md](docs/EVAL_CHECKLIST.md) what to check before you trust an agent
 * [docs/INSTRUCTOR_NOTES.md](docs/INSTRUCTOR_NOTES.md) run of show with live demo commands
+* [docs/RUN_SHEET.md](docs/RUN_SHEET.md) one page run sheet: minute, slide, command, level map and attendee steps
