@@ -75,6 +75,7 @@ Everything in `pytest` and `scripts/eval_retrieval.py` runs offline. `scripts/of
 ## Other docs
 
 * [docs/levels.html](docs/levels.html) the clickable level map
+* [docs/deck.html](docs/deck.html) the workshop slides as one file: download it, open it in Chrome, press F for full screen
 * [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) the agent, its components and how a request flows
 * [docs/CHEATSHEET.md](docs/CHEATSHEET.md) one design rule per level and the code behind it
 * [docs/EVAL_CHECKLIST.md](docs/EVAL_CHECKLIST.md) what to check before you trust an agent

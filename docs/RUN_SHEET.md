@@ -2,7 +2,7 @@
 
 One page to keep beside you. Times are elapsed from the start. Slide numbers match the main deck. "Map" means switch to the level map tab and click that level. Prefix every command with `uv run`.
 
-**Before 0:00:** `python scripts/prepare.py`. Open three tabs: the deck, `adk web app`, the level map. Terminal open in VS Code. Level map link ready to paste.
+**Before 0:00:** `python scripts/prepare.py`. Open three tabs: the deck (`docs/deck.html` opened from your computer, press F for full screen), `adk web app`, the level map. Terminal open in VS Code. Level map link ready to paste.
 
 | Time | Slides | You click or run | Map | Attendees do |
 |---|---|---|---|---|
