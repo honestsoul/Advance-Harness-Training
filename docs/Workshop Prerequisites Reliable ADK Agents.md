@@ -75,7 +75,7 @@ Open the link it prints (Codespaces opens it for you). Pick `trailhead_agent` an
 | Problem | Fix |
 | --- | --- |
 | 429 RESOURCE\_EXHAUSTED | Free tier limit. Wait a minute and try again. |
-| 404 model not found | In `.env`, set `GEMINI_MODEL=gemini-2.5-flash` |
+| 404 model not found | In `.env`, set `GEMINI_MODEL=gemini-3.5-flash` |
 | Your company network blocks Codespaces | Use Option B on a personal laptop or network. |
 | The search model download fails | Run `uv run python scripts/prepare.py` again on another network. |
 | Still stuck | Join anyway. We set up together in the first 10 minutes of class. |
