@@ -38,7 +38,7 @@ def load_cases(tag: str | None = None, ids: list[str] | None = None) -> list[dic
 
 
 def load_agent(agent_dir: str):
-    """Import trailhead_agent from a folder such as app/ or checkpoints/02_tools/."""
+    """Import trailhead_agent from a folder such as app/ or checkpoints/L5_tools/."""
     folder = str((paths.REPO_ROOT / agent_dir).resolve())
     for name in [m for m in sys.modules if m == "trailhead_agent" or m.startswith("trailhead_agent.")]:
         del sys.modules[name]

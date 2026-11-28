@@ -1,4 +1,4 @@
-"""Module 5. End to end assertions against Gemini. Opt in, costs a few cents:
+"""Level 7. End to end assertions against Gemini. Opt in, costs a few cents:
 
     uv run pytest -m live
 """

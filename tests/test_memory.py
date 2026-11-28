@@ -1,4 +1,4 @@
-"""Module 3. Memory has an owner and a date, and the newest fact wins."""
+"""Level 6. Memory has an owner and a date, and the newest fact wins."""
 
 
 def facts(result):

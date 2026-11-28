@@ -1,12 +1,12 @@
-"""Module 5: structured logs (starter version).
+"""Level 7: structured logs (starter version).
 
 The callbacks are wired into the agent but write nothing. `adk web` still
 shows traces, but nothing lands on disk for pytest or for comparing runs.
 
-YOUR TASK (module 5)
+YOUR TASK (level 7)
   Write one JSON line per event to .runtime/logs/<session_id>.jsonl with:
   model latency, prompt and output tokens, tool name, args, status and latency.
-Stuck? Compare with checkpoints/05_eval/trailhead_agent/observability.py
+Stuck? Compare with checkpoints/L7_evals/trailhead_agent/observability.py
 """
 
 from __future__ import annotations

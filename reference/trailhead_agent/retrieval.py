@@ -1,4 +1,4 @@
-"""Module 1: hybrid retrieval (finished version).
+"""Level 3: hybrid retrieval (finished version).
 
 Pipeline: BM25 keyword search + Chroma vector search, fused with reciprocal
 rank fusion, filtered on metadata, then reranked.

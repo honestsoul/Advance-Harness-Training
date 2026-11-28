@@ -9,6 +9,6 @@ key fails on the day can still open real results and compare them.
 import subprocess
 import sys
 
-for agent, label in [("checkpoints/00_starter", "sample_baseline"), ("reference", "sample_reference")]:
+for agent, label in [("checkpoints/L1_plain", "sample_baseline"), ("reference", "sample_reference")]:
     subprocess.run([sys.executable, "scripts/run_eval.py", "--agent", agent, "--label", label, "--pause", "2"], check=True)
 subprocess.run([sys.executable, "scripts/compare_runs.py", "sample_baseline", "sample_reference"], check=True)

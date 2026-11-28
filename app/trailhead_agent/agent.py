@@ -3,11 +3,12 @@
 This file is the same in every checkpoint. It wires the five components
 together. The workshop exercises live in the component files:
 
-    retrieval.py      module 1  hybrid retrieval
-    tools.py          module 2  analytical tools and simulated APIs
-    memory.py         module 3  persistent, scoped memory
-    guardrails.py     module 4  argument validation, approvals, retries, injection screening
-    observability.py  module 5  structured logs and traces
+    (level 1 needs no file: it is the plain Gemini call, see app/plain_llm)
+    retrieval.py      levels 2 and 3  RAG with vector search, then hybrid retrieval
+    guardrails.py     level 4  injection screening, argument checks, approvals, retries
+    tools.py          level 5  analytical tools and simulated APIs
+    memory.py         level 6  persistent, scoped memory
+    observability.py  level 7  structured logs, traces and evals
 """
 
 from __future__ import annotations

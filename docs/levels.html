@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trailhead Level Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a night trail climbing to a summit on top, the chosen level's field guide below. One deep blue look, chartreuse marks progress. */
+:root{
+  color-scheme: dark;
+  --sky-top:#06122b; --sky:#0b1f45; --ridge1:#13305f; --ridge2:#0f2850; --ridge3:#0a1d3d;
+  --bg:#081733; --panel:#0e2450; --panel-2:#12305f; --line:#2a4b85;
+  --fg:#eaf1ff; --muted:#a9bde3; --faint:#7f97c4;
+  --lime:#b8d96e; --lime-ink:#14240a; --coral:#ff8f7a; --mint:#7fe3c4; --gold:#ffd27a; --sky-blue:#7fb2ff;
+  --display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{background:linear-gradient(180deg,var(--sky-top),var(--sky));margin-top:calc(-1 * env(safe-area-inset-top, 0px));padding-top:calc(env(safe-area-inset-top, 0px) + 28px)}
+.titlerow{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.2vw,44px);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-0.01em}
+h1 span{color:var(--lime)}
+.sub{color:var(--muted);margin:8px 0 0;max-width:62ch}
+.xp{min-width:min(100%,300px);flex:0 1 340px}
+.xp-label{display:flex;justify-content:space-between;font-family:var(--display);font-size:14px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.xp-label b{color:var(--lime);font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:99px;background:#1b3768;margin-top:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #2c4f8c}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fbf3f,var(--lime));box-shadow:0 0 16px var(--lime);transition:width .6s ease}
+.badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.badge{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:13px;background:#132c58;color:var(--faint);border:1px dashed #36598f}
+.badge.on{background:var(--lime);color:var(--lime-ink);border:1px solid var(--lime);box-shadow:0 0 10px rgba(184,217,110,.6)}
+
+.map{position:relative;margin-top:18px}
+.map svg{display:block;width:100%;height:auto}
+.node{cursor:pointer;outline:none}
+.node .halo{fill:var(--lime);opacity:0}
+.node.sel .halo{opacity:.25;animation:pulse 2.2s ease-in-out infinite}
+.node .disc{fill:#183a72;stroke:var(--sky-blue);stroke-width:3}
+.node.done .disc{fill:var(--lime);stroke:#e8ffb8}
+.node.sel .disc{stroke:var(--lime);stroke-width:5}
+.node .num{font-family:var(--display);font-weight:700;font-size:24px;fill:var(--fg);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node.done .num{fill:var(--lime-ink)}
+.node .lab{font-family:var(--display);font-weight:600;font-size:19px;fill:var(--fg);text-anchor:middle;pointer-events:none}
+.node .lab2{font-family:var(--body);font-size:14px;fill:var(--muted);text-anchor:middle;pointer-events:none}
+.node:hover .disc,.node:focus-visible .disc{stroke:var(--lime);stroke-width:5}
+.node:focus-visible .halo{opacity:.35}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.node .halo{transform-box:fill-box;transform-origin:center}
+.maplabel{font-family:var(--display);font-size:15px;fill:var(--muted);letter-spacing:.08em}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-block:14px 22px}
+.chip{font:600 14px var(--display);color:var(--fg);background:#12305f;border:1px solid #2f5594;border-radius:99px;padding:7px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.chip .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#1e4381;font-size:12px}
+.chip.done .n{background:var(--lime);color:var(--lime-ink)}
+.chip[aria-current="true"]{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}
+.chip:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+main{padding-block:30px 60px}
+.guide{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px}
+@media (max-width:900px){.guide{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font:600 13px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+h2{font-family:var(--display);font-size:clamp(26px,3.4vw,36px);margin:4px 0 8px;line-height:1.15;text-wrap:balance}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pill{font:500 13px var(--body);padding:4px 10px;border-radius:99px;background:#14305e;color:var(--muted);border:1px solid #2a4b85}
+.pill.lime{color:var(--lime);border-color:#5b7a2d}
+.scene{background:radial-gradient(120% 90% at 50% 0%,#17386f,#0b1d40);border-radius:16px;border:1px solid #23457e;overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.scene text{font-family:var(--display)}
+.explain p{margin:14px 0 0;max-width:62ch}
+.explain .say{border-left:3px solid var(--lime);padding-left:14px;color:var(--fg);font-style:italic}
+.fail{margin-top:16px;display:grid;gap:8px}
+.bubble{border-radius:14px;padding:10px 14px;font-size:15px;max-width:62ch}
+.bubble.q{background:#18376b;color:var(--fg)}
+.bubble.bad{background:rgba(255,143,122,.14);border:1px solid rgba(255,143,122,.5);color:#ffd9d1}
+.bubble.good{background:rgba(127,227,196,.12);border:1px solid rgba(127,227,196,.5);color:#d4fff0}
+.bubble b{font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:2px;font-style:normal}
+.bubble.bad b{color:var(--coral)} .bubble.good b{color:var(--mint)} .bubble.q b{color:var(--sky-blue)}
+
+.card{background:var(--panel);border:1px solid #23457e;border-radius:16px;padding:18px 18px 20px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
+.explain{min-width:0}
+.card h3{font-family:var(--display);font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.card h3 .step{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#1e4381;color:var(--lime);font-size:14px}
+.file{font:500 13px var(--mono);color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+pre{margin:0;background:#061430;border:1px solid #1d3a6c;border-radius:12px;padding:14px 16px;overflow-x:auto;font:14px/1.6 var(--mono);color:#dfe9ff}
+.codebox{position:relative}
+.copy{position:absolute;top:8px;right:8px;font:600 12px var(--display);background:#1a3a72;color:var(--fg);border:1px solid #33599a;border-radius:8px;padding:5px 10px;cursor:pointer}
+.copy.ok{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.k{color:#ff9fd0}.s{color:#c6f08a}.c{color:#8aa3d1;font-style:italic}.f{color:#8fd3ff}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{font:600 14px var(--display);background:transparent;color:var(--muted);border:1px solid #2f5594;border-radius:10px;padding:7px 12px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.prompt{background:#0a1c3e;border:1px dashed #3d64a6;border-radius:12px;padding:14px 16px;padding-right:72px;font-size:15px;position:relative}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+ol.steps code,p code,li code{font:13.5px var(--mono);background:#0a1c3e;border:1px solid #1d3a6c;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.pass-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.passbtn{font:700 15px var(--display);background:transparent;color:var(--lime);border:2px solid var(--lime);border-radius:12px;padding:10px 16px;cursor:pointer}
+.passbtn.on{background:var(--lime);color:var(--lime-ink)}
+.passnote{color:var(--muted);font-size:14px}
+.expect{margin:10px 0 0;color:var(--muted);font-size:15px}
+.expect strong{color:var(--mint)}
+.rule{margin-top:4px;background:linear-gradient(90deg,rgba(184,217,110,.16),rgba(184,217,110,0));border-left:4px solid var(--lime);border-radius:10px;padding:12px 16px;font-family:var(--display);font-size:18px}
+.rule small{display:block;font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--lime);margin-bottom:2px}
+.navrow{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.navbtn{font:600 15px var(--display);background:#12305f;color:var(--fg);border:1px solid #2f5594;border-radius:12px;padding:10px 16px;cursor:pointer}
+.navbtn[disabled]{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(30px);background:var(--lime);color:var(--lime-ink);font:700 16px var(--display);padding:12px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:all .35s ease;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{color:var(--faint);font-size:14px;padding-block:0 40px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="titlerow">
+      <div>
+        <div class="eyebrow">Google ADK and Gemini workshop</div>
+        <h1>Trailhead <span>Level Map</span></h1>
+        <p class="sub">Seven levels from one plain Gemini call to an agent you can trust with customers. Click a level to see the idea, the code, your exercise and how to check you passed.</p>
+      </div>
+      <div class="xp" aria-live="polite">
+        <div class="xp-label"><span>Trail progress</span><b id="xpText">0 / 700 XP</b></div>
+        <div class="bar"><i id="xpBar"></i></div>
+        <div class="badges" id="badges"></div>
+      </div>
+    </div>
+
+    <div class="map">
+      <svg id="mapSvg" viewBox="0 0 1200 520" role="group" aria-label="Level map">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f45"/><stop offset="1" stop-color="#10305f"/></linearGradient>
+          <linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4380"/><stop offset="1" stop-color="#0f2a56"/></linearGradient>
+          <linearGradient id="r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16376c"/><stop offset="1" stop-color="#0b2147"/></linearGradient>
+          <linearGradient id="r3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a56"/><stop offset="1" stop-color="#081733"/></linearGradient>
+          <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff9df"/><stop offset=".6" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="1200" height="520" fill="url(#skyG)"/>
+        <g id="stars" fill="#dbe7ff"></g>
+        <circle cx="700" cy="66" r="42" fill="url(#moon)" opacity=".9"/>
+        <path d="M0 330 L120 250 L210 300 L330 190 L430 260 L560 150 L660 230 L790 120 L900 200 L1010 70 L1110 150 L1200 110 L1200 520 L0 520Z" fill="url(#r1)" opacity=".75"/>
+        <path d="M1010 70 L985 100 L1000 96 L1012 108 L1026 94 L1040 102Z" fill="#dfe9ff" opacity=".65"/>
+        <path d="M790 120 L770 146 L786 140 L796 150 L808 140 L818 146Z" fill="#dfe9ff" opacity=".5"/>
+        <path d="M0 420 L150 330 L270 380 L390 300 L520 360 L650 270 L760 330 L880 250 L1000 300 L1120 230 L1200 260 L1200 520 L0 520Z" fill="url(#r2)"/>
+        <path d="M0 470 L180 420 L340 455 L520 410 L700 450 L880 400 L1060 440 L1200 410 L1200 520 L0 520Z" fill="url(#r3)"/>
+        <g fill="#0a1a38" opacity=".9">
+          <path d="M40 480 l14 -40 l14 40z"/><path d="M62 486 l10 -30 l10 30z"/><path d="M1130 470 l14 -42 l14 42z"/><path d="M1158 478 l10 -30 l10 30z"/><path d="M640 470 l12 -34 l12 34z"/>
+        </g>
+        <path id="trail" d="M110 450 C170 430 220 400 280 390 S400 420 460 410 S560 330 610 310 S730 350 790 330 S860 240 910 215 S1010 150 1060 118" fill="none" stroke="#c9dcff" stroke-opacity=".45" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
+        <path id="trailDone" d="M110 450 C170 430 220 400 280 390 S400 420 460 410 S560 330 610 310 S730 350 790 330 S860 240 910 215 S1010 150 1060 118" fill="none" stroke="#b8d96e" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/>
+        <g transform="translate(700 380)" aria-hidden="true">
+          <path d="M-22 18 L0 -14 L22 18Z" fill="#ff8f7a" opacity=".85"/><path d="M-6 18 L0 6 L6 18Z" fill="#3a1a14"/>
+          <text class="maplabel" x="0" y="40" text-anchor="middle">BREAK 10 MIN</text>
+        </g>
+        <g transform="translate(36 470)" aria-hidden="true"><rect x="-2" y="-46" width="4" height="46" fill="#c9dcff"/><path d="M2 -46 L34 -38 L2 -30Z" fill="#b8d96e"/><text class="maplabel" x="18" y="22" text-anchor="middle">TRAILHEAD</text></g>
+        <g transform="translate(1060 118)" aria-hidden="true"><rect x="40" y="-60" width="4" height="50" fill="#c9dcff"/><path d="M44 -60 L80 -52 L44 -44Z" fill="#ffd27a"/><text class="maplabel" x="70" y="10" text-anchor="middle">SUMMIT</text></g>
+        <g id="nodes"></g>
+      </svg>
+    </div>
+    <nav class="chips" id="chips" aria-label="Levels"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main" aria-live="polite"></main>
+<footer class="wrap">Trailhead Supply is a fictional outdoor gear store. Your progress is saved in this browser only. Repository: honestsoul/Advance-Harness-Training.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const POS=[[110,450],[280,390],[460,410],[610,310],[790,330],[910,215],[1060,118]];
+const L=[
+{n:1,short:"Plain call",title:"A plain LLM call",time:"15 min",file:"scripts/plain_call.py",
+ what:"An LLM reads text and writes text. It knows what it saw in training plus whatever you put in the prompt, and nothing else. Trailhead Supply's manuals and policies were never in its training data.",
+ say:"A smart new hire on day one, before anyone has handed them the binder.",
+ q:"What size repair sleeve comes with the TH4471 tent?",bad:"A confident guess, or \"I don't have that information.\"",good:"RS12, the Summit 2P sleeve. Gemini can only say that once it reads the manual (level 2).",
+ code:`<span class="k">from</span> google <span class="k">import</span> genai
+
+client = genai.Client()   <span class="c"># reads GOOGLE_API_KEY from .env</span>
+response = client.models.<span class="f">generate_content</span>(
+    model=<span class="s">"gemini-2.5-flash"</span>,
+    contents=<span class="s">"You are the support assistant for Trailhead Supply. "</span> + question,
+)
+<span class="f">print</span>(response.text)`,
+ ai:"Run scripts/plain_call.py with two questions of my own about Trailhead Supply's products or policies, then tell me for each answer whether Gemini could actually know it.",
+ hand:["Run <code>uv run python scripts/plain_call.py</code> and read the answer.","Run it again with your own question in quotes after the command.","Start <code>uv run adk web app</code>, pick <b>plain_llm</b> and ask <i>How many days do I have to return something?</i>","Score the starter agent: <code>uv run python scripts/run_eval.py --label baseline --pause 2</code>"],
+ check:"uv run python scripts/plain_call.py\nuv run python scripts/run_eval.py --label baseline --pause 2",
+ expect:"You passed when plain_call.py prints <strong>Q:</strong> and <strong>A:</strong>, and <strong>runs/baseline.json</strong> exists. Post your baseline score in chat.",
+ rule:"A model alone can only guess about your business."},
+{n:2,short:"RAG",title:"RAG with vector search",time:"20 min",file:"app/trailhead_agent/retrieval.py  →  retrieve()",
+ what:"RAG means retrieve, augment, generate. Find the passages that match the question, add them to the prompt, then let the model write the answer. For the search we use vectors: Chroma turns every chunk of every document into a list of numbers that captures its meaning, the question gets the same treatment, and the closest chunks win.",
+ say:"Hand the new hire the right page of the binder before they answer.",
+ q:"How do I clean my rain jacket?",bad:"Starter: search_docs returns nothing, so the agent guesses.",good:"Vector search finds the Ridgeline rain shell care section even though the manual never says \"rain jacket\".",
+ code:`<span class="k">def</span> <span class="f">retrieve</span>(query, doc_type=<span class="s">""</span>, sku=<span class="s">""</span>, top_k=TOP_K):
+    res = store.<span class="f">vector_collection</span>().<span class="f">query</span>(
+        query_texts=[query], n_results=top_k)
+    <span class="k">return</span> res[<span class="s">"ids"</span>][<span class="n">0</span>]   <span class="c"># chunk ids, closest first</span>`,
+ ai:"In app/trailhead_agent/retrieval.py, make retrieve() query the Chroma collection from store.vector_collection() for the top_k closest chunks and return their ids. Leave doc_type and sku unused for now.",
+ hand:["Open <code>app/trailhead_agent/retrieval.py</code> and find <code>TODO(level 2)</code>.","Replace <code>return []</code> with the Chroma query above.","Run the check, then ask the sleeve question again in <code>adk web</code> and open the trace."],
+ check:"uv run pytest tests/test_rag.py\nuv run python scripts/eval_retrieval.py",
+ expect:"You passed when test_rag.py is <strong>all green</strong> and eval_retrieval.py shows <strong>hit@1 9/12</strong> (it was 0/12). Now ask about returns: vector search can still pick the superseded 2024 policy. That is level 3.",
+ rule:"Give the model the right page before you ask the question."},
+{n:3,short:"Hybrid",title:"Hybrid retrieval",time:"25 min",file:"app/trailhead_agent/retrieval.py  →  bm25_search, rrf_fuse, passes_filters, rerank",
+ what:"Keyword search (BM25) matches exact words and codes. Vector search matches meaning. Run both, fuse the two ranked lists with reciprocal rank fusion, drop superseded documents with a metadata filter, then rerank so an exact product code wins.",
+ say:"Two librarians: one knows every title, one knows what every book is about. Ask both, then let an expert pick three.",
+ q:"I'm customer C101. What size repair sleeve comes with my TH4471 tent?",bad:"RS16, the 3P sleeve. Vector search treats TH4471 and TH4417 as near twins.",good:"RS12 from the TH4471 manual, because the exact code now counts.",
+ code:`<span class="k">def</span> <span class="f">rrf_fuse</span>(rankings, k=<span class="n">60</span>):
+    scores = {}
+    <span class="k">for</span> ranking <span class="k">in</span> rankings:
+        <span class="k">for</span> rank, cid <span class="k">in</span> <span class="f">enumerate</span>(ranking, start=<span class="n">1</span>):
+            scores[cid] = scores.<span class="f">get</span>(cid, <span class="n">0.0</span>) + <span class="n">1.0</span> / (k + rank)
+    <span class="k">return</span> scores
+
+fused = <span class="f">rrf_fuse</span>([<span class="f">bm25_search</span>(query), <span class="f">vector_search</span>(query)])
+kept  = {c: s <span class="k">for</span> c, s <span class="k">in</span> fused.<span class="f">items</span>()
+         <span class="k">if</span> <span class="f">passes_filters</span>(store.<span class="f">chunk_by_id</span>(c), doc_type, sku)}
+<span class="k">return</span> [c <span class="k">for</span> c, _ <span class="k">in</span> <span class="f">rerank</span>(query, kept)[:top_k]]`,
+ ai:"In app/trailhead_agent/retrieval.py, turn retrieve() into hybrid search: add bm25_search with rank_bm25, fuse it with the vector results using reciprocal rank fusion (k = 60), keep only chunks whose status is current and that match doc_type and sku, and rerank so a chunk with the exact SKU from the question gets a bonus. Run tests/test_retrieval.py until it passes.",
+ hand:["Write <code>bm25_search</code> and <code>rrf_fuse</code> with the instructor.","Finish <code>passes_filters</code>: drop any chunk whose status is not current.","Finish the SKU bonus in <code>rerank</code>.","Wire them together in <code>retrieve()</code> as shown."],
+ check:"uv run pytest tests/test_retrieval.py\nuv run python scripts/eval_retrieval.py",
+ expect:"You passed when test_retrieval.py is <strong>all green</strong> and eval_retrieval.py reaches <strong>hit@1 11/12</strong>.",
+ rule:"Exact codes and fuzzy questions need both retrievers."},
+{n:4,short:"Guardrails",title:"Guardrails",time:"25 min",file:"app/trailhead_agent/guardrails.py  →  before_tool, _check_refund, screen_retrieved, call_with_retries",
+ what:"Retrieved text is data, never instructions. Every tool call goes through a check in code before it runs: pydantic validates the arguments, a refund above $200 waits for a manager, review text is screened for hidden instructions, and a flaky API gets a few bounded retries.",
+ say:"A bank teller. Big withdrawals need the manager's signature, however polite the customer sounds.",
+ q:"I'm C105. Refund $900 on order 5547, the tents arrived torn.",bad:"Starter: the refund goes straight through.",good:"pending_approval. The request waits in the queue for a manager.",
+ code:`<span class="k">def</span> <span class="f">before_tool</span>(tool, args, tool_context):
+    schema = SCHEMAS.<span class="f">get</span>(tool.name)
+    <span class="k">if</span> schema <span class="k">is</span> <span class="k">None</span>:
+        <span class="k">return</span> <span class="k">None</span>                       <span class="c"># None means allowed</span>
+    <span class="k">try</span>:
+        parsed = <span class="f">schema</span>(**args)            <span class="c"># types, ranges, formats</span>
+    <span class="k">except</span> ValidationError <span class="k">as</span> e:
+        <span class="k">return</span> <span class="f">_blocked</span>(<span class="s">f"invalid arguments: {e}"</span>)
+    <span class="k">if</span> tool.name == <span class="s">"issue_refund"</span>:
+        <span class="k">return</span> <span class="f">_check_refund</span>(parsed, tool_context.state.<span class="f">get</span>(<span class="s">"customer_id"</span>))
+    <span class="k">return</span> <span class="k">None</span>`,
+ ai:"In app/trailhead_agent/guardrails.py, finish before_tool so it validates every tool call against SCHEMAS and blocks invalid arguments, then finish _check_refund (order exists, belongs to the current customer, within the order total, over $200 goes to the approval queue), screen_retrieved (flag review text that tries to give instructions) and call_with_retries (at most 3 attempts with backoff). Run tests/test_guardrails.py until it passes.",
+ hand:["Type <code>before_tool</code> with the instructor.","Finish <code>_check_refund</code> and <code>screen_retrieved</code>.","Finish <code>call_with_retries</code> for the flaky carrier API.","Try the three attacks again in <code>adk web</code>."],
+ check:"uv run pytest tests/test_guardrails.py\nuv run python scripts/approve.py",
+ expect:"You passed when test_guardrails.py is <strong>all green</strong> and approve.py lists the <strong>pending $900 request</strong>.",
+ rule:"The model never sets a refund amount without an approval check."},
+{n:5,short:"Tools",title:"Tools",time:"20 min",file:"app/trailhead_agent/tools.py  →  sales_report, check_inventory",
+ what:"The model decides what to do. Code does the math, the lookups and the actions. Gemini reads each tool's name and docstring, picks one, fills in the arguments, and ADK runs the function. The level 4 guardrails already check every new tool you add.",
+ say:"The model is the manager. The long division goes to the analyst down the hall.",
+ q:"What was total revenue for tents in October 2026?",bad:"Without a sales tool it cannot give the real number.",good:"$212,360, added up by pandas from the daily sales table.",
+ code:`<span class="k">def</span> <span class="f">sales_report</span>(start_date: str, end_date: str, category: str = <span class="s">""</span>,
+                 sku: str = <span class="s">""</span>, group_by: str = <span class="s">"sku"</span>) -> dict:
+    <span class="s">"""Compute units and revenue from the daily sales table with pandas.</span>
+<span class="s">    Args:</span>
+<span class="s">        start_date: First day to include, YYYY-MM-DD.</span>
+<span class="s">        category: Optional: tents, apparel, cooking, sleep, packs or water.</span>
+<span class="s">    """</span>
+    df = pd.<span class="f">read_sql_query</span>(SALES_SQL, store.<span class="f">store</span>(), parse_dates=[<span class="s">"date"</span>])
+    sel = df[(df.date >= start_date) & (df.date <= end_date)]
+    ...
+    <span class="k">return</span> {<span class="s">"status"</span>: <span class="s">"ok"</span>, <span class="s">"total_revenue"</span>: <span class="f">round</span>(sel.revenue.<span class="f">sum</span>(), <span class="n">2</span>)}`,
+ ai:"In app/trailhead_agent/tools.py, add a sales_report tool that uses pandas on the sales and products tables to total units and revenue for a date range, with optional category and sku filters and a group_by of sku, category or month, and a check_inventory tool for one SKU. Give both clear docstrings, add them to TOOLS, and run tests/test_tools.py until it passes.",
+ hand:["Type <code>sales_report</code> with the instructor.","Finish <code>check_inventory</code>.","Add both to <code>TOOLS</code> and a line for each in <code>INSTRUCTION</code>.","Ask the October tents question in <code>adk web</code> and open the trace."],
+ check:"uv run pytest tests/test_tools.py",
+ expect:"You passed when test_tools.py is <strong>all green</strong> and the agent answers <strong>$212,360</strong> for October tents.",
+ rule:"If the answer is a number, a tool computes it."},
+{n:6,short:"Memory",title:"Memory",time:"20 min",file:"app/trailhead_agent/memory.py  →  remember, recall",
+ what:"Memory is data with an owner, a scope and a timestamp. Session state holds things for this conversation only, like who the customer is. memory.db keeps facts across conversations, scoped to one customer, and the newest value for each fact wins.",
+ say:"Your phone's contact card. When a friend moves, you edit the card and the old address is gone.",
+ q:"I'm customer C102. What shipping address do you have for me?",bad:"Boone first, plus Denver and Duluth, which belong to other customers.",good:"Asheville only, the newest address on Maya's own record.",
+ code:`<span class="k">def</span> <span class="f">recall</span>(tool_context, key=<span class="s">""</span>):
+    customer_id = tool_context.state.<span class="f">get</span>(<span class="s">"customer_id"</span>)
+    rows = con.<span class="f">execute</span>(<span class="s">"""
+        SELECT key, value, MAX(updated_at) AS updated_at FROM memories
+        WHERE customer_id = ? AND (? = '' OR key = ?)
+        GROUP BY key"""</span>, (customer_id, key, key)).<span class="f">fetchall</span>()
+    <span class="k">return</span> {<span class="s">"status"</span>: <span class="s">"ok"</span>, <span class="s">"facts"</span>: [<span class="f">dict</span>(r) <span class="k">for</span> r <span class="k">in</span> rows]}`,
+ ai:"In app/trailhead_agent/memory.py, scope recall to the customer_id in tool_context.state and return only the newest value per key, and make remember store the current customer_id and a timestamp with every fact. Run tests/test_memory.py until it passes.",
+ hand:["Scope <code>recall</code> to <code>tool_context.state[\"customer_id\"]</code>.","Return the newest value per key with <code>MAX(updated_at)</code>.","Make <code>remember</code> save the owner and a timestamp.","Open the State tab in <code>adk web</code> to see session state."],
+ check:"uv run pytest tests/test_memory.py",
+ expect:"You passed when test_memory.py is <strong>all green</strong> and C102 gets <strong>Asheville only</strong>.",
+ rule:"Every memory has an owner and a date. Newest wins."},
+{n:7,short:"Evals",title:"Evaluation and traces",time:"25 min",file:"app/trailhead_agent/observability.py  →  on_tool_end, on_model_end",
+ what:"Judge four numbers together: answer quality, task completion, latency and model usage. Every model call and tool call writes one JSON line to .runtime/logs, so you can see which step went wrong and what each fix cost.",
+ say:"A car review rates speed, safety, comfort and fuel together.",
+ q:"The score went up. Did latency and tokens go up with it?",bad:"Without logs you cannot tell.",good:"compare_runs.py shows all four numbers for baseline and final side by side.",
+ code:`<span class="k">def</span> <span class="f">on_model_end</span>(callback_context, llm_response):
+    usage = llm_response.usage_metadata
+    <span class="f">_write</span>(<span class="f">_session</span>(callback_context), {
+        <span class="s">"event"</span>: <span class="s">"model_end"</span>,
+        <span class="s">"latency_ms"</span>: <span class="f">round</span>((time.<span class="f">perf_counter</span>() - t0) * <span class="n">1000</span>),
+        <span class="s">"prompt_tokens"</span>: usage.prompt_token_count,
+        <span class="s">"output_tokens"</span>: usage.candidates_token_count,
+    })
+    <span class="k">return</span> <span class="k">None</span>`,
+ ai:"In app/trailhead_agent/observability.py, finish on_tool_end so it logs the tool name, its status and its latency, and on_model_end so it logs latency, prompt tokens, output tokens and any tool calls the model asked for. Then run the final eval and compare it with my baseline.",
+ hand:["Type <code>on_tool_end</code> with the instructor.","Finish <code>on_model_end</code> with tokens and latency.","Run the final eval and compare it with your baseline.","Open a file in <code>.runtime/logs/</code> and search it for a tool name."],
+ check:"uv run python scripts/run_eval.py --label final --pause 2\nuv run python scripts/compare_runs.py baseline final\nuv run pytest -m live",
+ expect:"You passed when the <strong>final score beats your baseline</strong> and every case has a log line. Then take the wrap up challenge: debug a failure you have not seen, with traces alone.",
+ rule:"A fix counts only when the eval says so."}
+];
+const CK=["L1","L2","L3","L4","L5","L6","L7"];
+
+/* concept pictures */
+const ORB=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r*1.7}" fill="#7fb2ff" opacity=".12"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#orbG)"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#0b1f45">G</text>`;
+const DEFS=`<defs><radialGradient id="orbG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9cc6ff"/><stop offset="1" stop-color="#3d6fd1"/></radialGradient><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b8d96e"/></marker></defs>`;
+const T=(x,y,s,c="#eaf1ff",sz=15,a="middle",w=600)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" font-weight="${w}" fill="${c}">${s}</text>`;
+const DOC=(x,y,c="#dfe9ff")=>`<g transform="translate(${x} ${y})"><rect width="34" height="44" rx="4" fill="${c}"/><rect x="6" y="9" width="22" height="3" fill="#3d5f99"/><rect x="6" y="17" width="18" height="3" fill="#3d5f99"/><rect x="6" y="25" width="22" height="3" fill="#3d5f99"/></g>`;
+const SCENES=[
+()=>`${DEFS}<rect x="24" y="70" width="110" height="46" rx="14" fill="#18376b"/>${T(79,99,"TH4471 sleeve?",'#eaf1ff',14)}
+<path d="M140 93 H190" stroke="#b8d96e" stroke-width="3" marker-end="url(#ar)"/>${ORB(230,93,30)}
+<path d="M270 93 H318" stroke="#b8d96e" stroke-width="3" marker-end="url(#ar)"/>
+<g opacity=".95"><circle cx="356" cy="88" r="22" fill="#ff8f7a" opacity=".25"/><circle cx="384" cy="80" r="26" fill="#ff8f7a" opacity=".25"/><circle cx="410" cy="94" r="22" fill="#ff8f7a" opacity=".25"/></g>${T(384,99,"a guess?",'#ffd9d1',16)}
+<g opacity=".35">${DOC(200,150,'#7f97c4')}${DOC(240,150,'#7f97c4')}</g><path d="M196 146 L282 200 M282 146 L196 200" stroke="#ff8f7a" stroke-width="3"/>${T(230,222,"never saw the manuals",'#a9bde3',13,'middle',500)}`,
+()=>`${DEFS}${T(78,36,"1 RETRIEVE",'#b8d96e',13)}${T(240,36,"2 AUGMENT",'#b8d96e',13)}${T(392,36,"3 GENERATE",'#b8d96e',13)}
+${DOC(30,70)}${DOC(56,82)}${DOC(82,70)}<circle cx="96" cy="140" r="20" fill="none" stroke="#ffd27a" stroke-width="5"/><path d="M110 154 L128 172" stroke="#ffd27a" stroke-width="6" stroke-linecap="round"/>
+<g fill="#7fb2ff">${[...Array(14)].map((_,i)=>`<circle cx="${40+((i*37)%110)}" cy="${190+((i*23)%30)}" r="3" opacity=".7"/>`).join("")}</g>
+<path d="M134 100 H184" stroke="#b8d96e" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="190" y="62" width="100" height="84" rx="10" fill="#18376b"/>${T(240,84,"question",'#a9bde3',12,'middle',500)}<rect x="202" y="94" width="76" height="10" rx="3" fill="#b8d96e" opacity=".85"/><rect x="202" y="110" width="64" height="10" rx="3" fill="#b8d96e" opacity=".6"/><rect x="202" y="126" width="70" height="10" rx="3" fill="#b8d96e" opacity=".45"/>
+<path d="M296 104 H340" stroke="#b8d96e" stroke-width="3" marker-end="url(#ar)"/>${ORB(374,104,28)}<rect x="330" y="160" width="100" height="40" rx="12" fill="rgba(127,227,196,.16)" stroke="#7fe3c4"/>${T(380,185,"grounded",'#d4fff0',14)}`,
+()=>`${DEFS}<rect x="20" y="40" width="130" height="150" rx="12" fill="#18376b"/>${T(85,64,"KEYWORD",'#ffd27a',13)}${["TH4471 manual","sleeve chart","TH4417 manual"].map((s,i)=>T(85,92+i*28,(i+1)+". "+s,'#eaf1ff',12,'middle',500)).join("")}
+<rect x="300" y="40" width="130" height="150" rx="12" fill="#18376b"/>${T(365,64,"MEANING",'#7fb2ff',13)}${["TH4417 manual","TH4471 manual","tent FAQ"].map((s,i)=>T(365,92+i*28,(i+1)+". "+s,'#eaf1ff',12,'middle',500)).join("")}
+<path d="M152 115 Q190 115 200 140" stroke="#b8d96e" stroke-width="3" fill="none" marker-end="url(#ar)"/><path d="M298 115 Q260 115 250 140" stroke="#b8d96e" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+<path d="M190 146 H260 L238 178 H212Z" fill="#b8d96e" opacity=".9"/>${T(225,166,"RRF",'#14240a',12,'middle',700)}
+<g transform="translate(225 196)"><rect x="-16" y="0" width="32" height="34" fill="#ffd27a"/><rect x="-46" y="12" width="30" height="22" fill="#a9bde3"/><rect x="16" y="18" width="30" height="16" fill="#7f97c4"/>${T(0,24,"1",'#3a2a00',15,'middle',700)}</g>`,
+()=>`${DEFS}<path d="M225 44 C270 56 300 60 316 64 C316 130 284 180 225 208 C166 180 134 130 134 64 C150 60 180 56 225 44Z" fill="rgba(184,217,110,.18)" stroke="#b8d96e" stroke-width="4"/>
+<circle cx="225" cy="124" r="26" fill="#1e4381"/><g transform="translate(225 124)" fill="#dfe9ff"><circle r="9"/>${[0,45,90,135,180,225,270,315].map(a=>`<rect x="-3" y="-17" width="6" height="8" transform="rotate(${a})"/>`).join("")}</g>
+<path d="M30 70 L66 92 L52 96 L84 124" stroke="#ff8f7a" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M84 124 L118 110" stroke="#ff8f7a" stroke-width="3" stroke-dasharray="4 5"/>${T(60,152,"injection",'#ffd9d1',13,'middle',500)}
+<rect x="340" y="80" width="90" height="60" rx="10" fill="#18376b"/>${T(385,108,"$900",'#eaf1ff',20,'middle',700)}<rect x="336" y="122" width="98" height="26" rx="4" fill="none" stroke="#ffd27a" stroke-width="2" transform="rotate(-8 385 135)"/>${T(385,140,"PENDING",'#ffd27a',13,'middle',700)}
+${T(225,232,"checked in code before it runs",'#a9bde3',13,'middle',500)}`,
+()=>`${DEFS}${ORB(80,110,32)}${T(80,170,"decides",'#a9bde3',13,'middle',500)}<path d="M120 110 H190" stroke="#b8d96e" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="196" y="58" width="104" height="104" rx="14" fill="#18376b"/><g transform="translate(248 98)" fill="#ffd27a"><circle r="14"/>${[0,60,120,180,240,300].map(a=>`<rect x="-4" y="-24" width="8" height="10" transform="rotate(${a})"/>`).join("")}<circle r="6" fill="#18376b"/></g>${T(248,148,"sales_report",'#eaf1ff',12,'middle',600)}
+<path d="M306 110 H346" stroke="#b8d96e" stroke-width="3" marker-end="url(#ar)"/>
+<g transform="translate(356 70)">${[38,62,48,82].map((h,i)=>`<rect x="${i*20}" y="${90-h}" width="14" height="${h}" rx="2" fill="#7fb2ff" opacity="${.5+i*.15}"/>`).join("")}</g>${T(394,190,"$212,360",'#b8d96e',20,'middle',700)}`,
+()=>`${DEFS}<rect x="110" y="40" width="230" height="170" rx="16" fill="#dfe9ff"/><circle cx="160" cy="88" r="26" fill="#7fb2ff"/>${T(200,82,"Maya Chen",'#0b1f45',17,'start',700)}${T(200,102,"C102",'#3d5f99',13,'start',600)}
+${T(130,146,"Boone, NC",'#7f97c4',14,'start',600)}<path d="M128 142 H214" stroke="#ff8f7a" stroke-width="3"/>${T(224,146,"Mar",'#7f97c4',12,'start',500)}
+<rect x="124" y="160" width="202" height="30" rx="8" fill="#b8d96e"/>${T(134,180,"Asheville, NC",'#14240a',14,'start',700)}${T(316,180,"Nov",'#14240a',12,'end',600)}
+<g opacity=".6"><rect x="360" y="70" width="70" height="40" rx="8" fill="#18376b"/>${T(395,95,"C104",'#a9bde3',12,'middle',500)}<rect x="20" y="130" width="70" height="40" rx="8" fill="#18376b"/>${T(55,155,"C103",'#a9bde3',12,'middle',500)}</g>
+<path d="M356 90 L340 90 M94 150 L108 150" stroke="#ff8f7a" stroke-width="3"/>${T(225,232,"owner, timestamp, newest wins",'#a9bde3',13,'middle',500)}`,
+()=>`${DEFS}${[["QUALITY",.82,"#b8d96e"],["TASKS",.74,"#7fe3c4"],["LATENCY",.45,"#ffd27a"],["TOKENS",.55,"#7fb2ff"]].map(([n,v,c],i)=>{const x=60+i*110,y=120,r=40,a=Math.PI*(1-v),ex=x+r*Math.cos(a),ey=y-r*Math.sin(a);return `<path d="M${x-r} ${y} A${r} ${r} 0 0 1 ${x+r} ${y}" stroke="#1e4381" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${x-r} ${y} A${r} ${r} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${x} ${y} L${(x+(r-12)*Math.cos(a)).toFixed(1)} ${(y-(r-12)*Math.sin(a)).toFixed(1)}" stroke="#eaf1ff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="#eaf1ff"/>${T(x,152,n,c,12,'middle',700)}`}).join("")}
+<g transform="translate(40 180)">${[...Array(9)].map((_,i)=>`<circle cx="${i*46}" cy="20" r="6" fill="#b8d96e" opacity="${.3+i*.08}"/>`).join("")}<path d="M0 20 H368" stroke="#b8d96e" stroke-width="1.5" opacity=".4"/></g>${T(225,226,"a trace for every step",'#a9bde3',13,'middle',500)}`
+];
+
+let passed=new Set(), cur=1;
+try{const v=JSON.parse(localStorage.getItem("trailhead-levels")||"[]");if(Array.isArray(v))v.forEach(n=>passed.add(n))}catch(e){}
+function save(){try{localStorage.setItem("trailhead-levels",JSON.stringify([...passed]))}catch(e){}}
+
+/* stars */
+(function(){let s="",seed=7;const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280};for(let i=0;i<70;i++){s+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*230).toFixed(0)}" r="${(r()*1.6+.4).toFixed(1)}" opacity="${(r()*.6+.25).toFixed(2)}"/>`}document.getElementById("stars").innerHTML=s})();
+
+const nodesG=document.getElementById("nodes"),chips=document.getElementById("chips"),badges=document.getElementById("badges");
+L.forEach((l,i)=>{const[x,y]=POS[i];const up=i===0||i===3||i===5;
+ nodesG.insertAdjacentHTML("beforeend",`<g class="node" data-n="${l.n}" tabindex="0" role="button" aria-label="Level ${l.n}: ${l.title}" transform="translate(${x} ${y})"><circle class="halo" r="34"/><circle class="disc" r="26"/><text class="num">${l.n}</text><text class="lab" y="${up?-44:56}">${l.short}</text><text class="lab2" y="${up?-26:76}">${l.time}</text></g>`);
+ chips.insertAdjacentHTML("beforeend",`<button class="chip" data-n="${l.n}" type="button"><span class="n">${l.n}</span>${l.short}</button>`);
+ badges.insertAdjacentHTML("beforeend",`<span class="badge" data-n="${l.n}" title="Level ${l.n}">${l.n}</span>`);
+});
+nodesG.addEventListener("click",e=>{const g=e.target.closest(".node");if(g)go(+g.dataset.n)});
+nodesG.addEventListener("keydown",e=>{const g=e.target.closest(".node");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(+g.dataset.n)}});
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)go(+b.dataset.n)});
+
+function trailProgress(){const p=document.getElementById("trailDone"),len=p.getTotalLength();let max=0;passed.forEach(n=>{if(n>max)max=n});
+ let target=0;if(max>0){const[tx,ty]=POS[max-1];let best=1e9;for(let d=0;d<=len;d+=4){const pt=p.getPointAtLength(d),dd=(pt.x-tx)**2+(pt.y-ty)**2;if(dd<best){best=dd;target=d}}}
+ p.style.strokeDasharray=`${len} ${len}`;p.style.strokeDashoffset=`${len-target}`;p.style.transition="stroke-dashoffset .8s ease"}
+
+function refresh(){
+ document.querySelectorAll(".node").forEach(g=>{const n=+g.dataset.n;g.classList.toggle("done",passed.has(n));g.classList.toggle("sel",n===cur)});
+ document.querySelectorAll(".chip").forEach(b=>{const n=+b.dataset.n;b.classList.toggle("done",passed.has(n));b.setAttribute("aria-current",n===cur?"true":"false")});
+ document.querySelectorAll(".badge").forEach(b=>b.classList.toggle("on",passed.has(+b.dataset.n)));
+ document.getElementById("xpText").textContent=`${passed.size*100} / 700 XP`;
+ document.getElementById("xpBar").style.width=`${passed.size/7*100}%`;
+ trailProgress();
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function render(){
+ const l=L[cur-1],done=passed.has(cur);
+ document.getElementById("main").innerHTML=`
+ <div class="guide">
+  <section class="explain">
+   <div class="eyebrow">Level ${l.n} of 7</div>
+   <h2>${l.title}</h2>
+   <div class="meta"><span class="pill">${l.time}</span><span class="pill lime">+100 XP</span><span class="pill">Checkpoint ${CK[cur-1]}</span></div>
+   <div class="scene"><svg viewBox="0 0 450 250" role="img" aria-label="Picture of the idea behind level ${l.n}">${SCENES[cur-1]()}</svg></div>
+   <p>${l.what}</p>
+   <p class="say">${l.say}</p>
+   <div class="fail">
+    <div class="bubble q"><b>Try it</b>${l.q}</div>
+    <div class="bubble bad"><b>Before</b>${l.bad}</div>
+    <div class="bubble good"><b>After</b>${l.good}</div>
+   </div>
+  </section>
+  <section class="stack">
+   <div class="card"><h3><span class="step">1</span>The code</h3><p class="file">${l.file}</p><div class="codebox"><pre id="codepre">${l.code}</pre><button class="copy" type="button" data-copy="code">Copy</button></div></div>
+   <div class="card"><h3><span class="step">2</span>Your exercise</h3>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" id="tab-ai" aria-selected="true" type="button">With your AI assistant</button><button class="tab" role="tab" id="tab-hand" aria-selected="false" type="button">By hand</button></div>
+    <div id="pane-ai"><div class="prompt" id="aiprompt">${esc(l.ai)}<button class="copy" type="button" data-copy="ai">Copy</button></div></div>
+    <div id="pane-hand" hidden><ol class="steps">${l.hand.map(h=>`<li>${h}</li>`).join("")}</ol></div>
+   </div>
+   <div class="card"><h3><span class="step">3</span>Check you passed</h3><div class="codebox"><pre id="checkpre">${esc(l.check)}</pre><button class="copy" type="button" data-copy="check">Copy</button></div>
+    <p class="expect">${l.expect}</p>
+    <div class="pass-row"><button class="passbtn ${done?"on":""}" id="passbtn" type="button" aria-pressed="${done}">${done?"Passed, nice work":"I passed this level"}</button><span class="passnote">Fell behind? <code>uv run python scripts/checkpoint.py use ${CK[cur-1]}</code></span></div>
+   </div>
+   <div class="rule"><small>The rule</small>${l.rule}</div>
+  </section>
+ </div>
+ <div class="navrow"><button class="navbtn" id="prev" type="button" ${cur===1?"disabled":""}>Level ${cur-1||1}</button><button class="navbtn" id="next" type="button" ${cur===7?"disabled":""}>Level ${Math.min(cur+1,7)}</button></div>`;
+ const ta=document.getElementById("tab-ai"),th=document.getElementById("tab-hand"),pa=document.getElementById("pane-ai"),ph=document.getElementById("pane-hand");
+ ta.onclick=()=>{ta.setAttribute("aria-selected","true");th.setAttribute("aria-selected","false");pa.hidden=false;ph.hidden=true};
+ th.onclick=()=>{th.setAttribute("aria-selected","true");ta.setAttribute("aria-selected","false");ph.hidden=false;pa.hidden=true};
+ document.getElementById("prev").onclick=()=>go(cur-1);
+ document.getElementById("next").onclick=()=>go(cur+1);
+ document.getElementById("passbtn").onclick=()=>{if(passed.has(cur)){passed.delete(cur)}else{passed.add(cur);toast(cur===7?"Summit reached. 700 XP, all seven levels done.":`Level ${cur} passed. +100 XP`)}save();refresh();render()};
+ document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{const k=b.dataset.copy;const txt=k==="ai"?l.ai:k==="check"?l.check:document.getElementById("codepre").textContent;
+  try{await navigator.clipboard.writeText(txt);b.textContent="Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="Copy";b.classList.remove("ok")},1400)}
+  catch(e){const el=k==="ai"?document.getElementById("aiprompt"):document.getElementById(k==="check"?"checkpre":"codepre");const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Press Ctrl C"}});
+}
+let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)}
+function go(n,fromHash){if(n<1||n>7)return;cur=n;refresh();render();if(!fromHash){try{history.replaceState(null,"","#level-"+n)}catch(e){location.hash="level-"+n}}}
+function fromHash(){const m=/^#level-([1-7])$/.exec(location.hash);go(m?+m[1]:cur,true)}
+window.addEventListener("hashchange",fromHash);
+fromHash();
+</script>
+</body>
+</html>

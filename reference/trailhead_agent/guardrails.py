@@ -1,4 +1,4 @@
-"""Module 4: guardrails and tool controls (finished version).
+"""Level 4: guardrails and tool controls (finished version).
 
 Four controls:
   1. screen_retrieved   retrieved text is data, never instructions

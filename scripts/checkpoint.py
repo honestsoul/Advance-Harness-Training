@@ -1,7 +1,7 @@
 """Jump to a checkpoint if you fall behind.
 
     uv run python scripts/checkpoint.py list
-    uv run python scripts/checkpoint.py use 02
+    uv run python scripts/checkpoint.py use L3      (or just: use 3)
 
 Your current app/ is saved to .runtime/backups/ first, so nothing is lost.
 """
@@ -25,7 +25,10 @@ def main() -> None:
         return
     if sys.argv[1] != "use" or len(sys.argv) != 3:
         sys.exit(__doc__)
-    match = [d for d in CHECKPOINTS.iterdir() if d.name.startswith(sys.argv[2])]
+    want = sys.argv[2].upper()
+    if not want.startswith("L"):
+        want = "L" + want
+    match = [d for d in CHECKPOINTS.iterdir() if d.name.upper().startswith(want)]
     if len(match) != 1:
         sys.exit(f"no single checkpoint starts with {sys.argv[2]!r}")
     backup = paths.RUNTIME_DIR / "backups" / datetime.now().strftime("app_%H%M%S")

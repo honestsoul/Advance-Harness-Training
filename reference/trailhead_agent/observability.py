@@ -1,4 +1,4 @@
-"""Module 5: structured logs (finished version).
+"""Level 7: structured logs (finished version).
 
 Every model turn and tool call becomes one JSON line in .runtime/logs/<session>.jsonl.
 `adk web` shows the same steps visually; these logs are what you grep, diff and

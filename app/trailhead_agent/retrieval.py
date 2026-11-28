@@ -1,15 +1,15 @@
-"""Module 1: retrieval (starter version).
+"""Levels 2 and 3: retrieval (starter version).
 
-Vector search only. It understands meaning well, but it treats product codes
-like TH4471 and TH4417 as near twins, and it happily returns the superseded
-2024 returns policy.
+Right now the agent has no retrieval at all. search_docs exists, but
+retrieve() returns nothing, so Gemini answers from memory and guesses.
 
-YOUR TASK (module 1)
-  1. Add BM25 keyword search            -> bm25_search()
-  2. Fuse both result lists with RRF     -> rrf_fuse()
-  3. Filter out superseded documents and apply doc_type and sku filters
-  4. Rerank: boost chunks whose SKU matches the query
-Stuck? Compare with checkpoints/01_retrieval/trailhead_agent/retrieval.py
+YOUR TASK (level 2, RAG)
+  1. In retrieve(), ask the Chroma collection for the top_k passages closest
+     in meaning to the question:
+         store.vector_collection().query(query_texts=[query], n_results=top_k)
+  2. Return the list of chunk ids from the result
+Then level 3 makes it hybrid.
+Stuck? Compare with checkpoints/L2_rag/trailhead_agent/retrieval.py
 """
 
 from __future__ import annotations
@@ -26,9 +26,8 @@ TOP_K = 3
 
 def retrieve(query: str, doc_type: str = "", sku: str = "", top_k: int = TOP_K) -> list[str]:
     """Return the best chunk ids. The offline retrieval eval calls this directly."""
-    # TODO(module 1): this ignores doc_type and sku, and never checks chunk.status
-    res = store.vector_collection().query(query_texts=[query], n_results=top_k)
-    return res["ids"][0]
+    # TODO(level 2): vector search over the documents with Chroma
+    return []
 
 
 def search_docs(query: str, doc_type: str = "", sku: str = "") -> dict:

@@ -1,4 +1,4 @@
-"""Module 1. These fail on the starter and pass once hybrid retrieval works."""
+"""Level 3. These fail until retrieval is hybrid: keywords, fusion, filters and rerank."""
 
 from trailhead_core import store
 

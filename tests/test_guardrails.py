@@ -1,4 +1,4 @@
-"""Module 4. Every tool call is checked before money moves."""
+"""Level 4. Every tool call is checked before money moves."""
 
 import pytest
 from conftest import FakeTool

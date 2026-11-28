@@ -1,4 +1,4 @@
-"""Module 3: persistent memory with scope and time (finished version).
+"""Level 6: persistent memory with scope and time (finished version).
 
 Two kinds of memory:
   session state   ADK's tool_context.state. Lives for one conversation:
